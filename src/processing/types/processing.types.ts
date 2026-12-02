@@ -5,6 +5,7 @@ export interface TreeProcessingResult {
   name?: string;
   diameterDapCm: number;
   heightM: number | null;
+  heightSource: 'MEASURED' | 'ESTIMATED' | 'MISSING';
   quality: TreeQuality;
   volumeM3: number;
   basalAreaM2: number;
@@ -116,6 +117,12 @@ export interface ProcessingTotals {
   estimatedTotalVolumeUpperM3?: number | null;
 }
 
+export interface HeightSummary {
+  measured: number;
+  estimated: number;
+  missing: number;
+}
+
 export interface InventoryProcessingResult {
   stage: 'COMPLETED';
   context: ProcessingContext;
@@ -128,4 +135,6 @@ export interface InventoryProcessingResult {
   diameterClasses: DiameterClassResult[];
   plots: PlotProcessingResult[];
   subPlots: SubPlotProcessingResult[];
+  heightSummary: HeightSummary;
+  hypsometricWarnings: string[];
 }

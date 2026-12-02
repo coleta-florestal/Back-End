@@ -1,4 +1,42 @@
-# [1.1.0](https://github.com/coleta-florestal/Back-End/compare/v1.0.0...v1.1.0) (2026-11-25)
+# [1.2.0-rc.1](https://github.com/coleta-florestal/Back-End/compare/v1.1.0...v1.2.0-rc.1) (2026-12-02)
+
+### Bug Fixes
+
+- **processing:** collect hypsometric fit failures and fall back to a global model ([a51c6c5](https://github.com/coleta-florestal/Back-End/commit/a51c6c51dd81c2a90b0879a6ebbbcbbac576ca72))
+- **processing:** report measured tree count in hypsometric fit error ([ed03e79](https://github.com/coleta-florestal/Back-End/commit/ed03e791dfec536c7475da361001ab2f6630cb74))
+- **processing:** update estimatedHeight and add upgrade ([8cc7a03](https://github.com/coleta-florestal/Back-End/commit/8cc7a03303eeb03ba7773fe26a770c76f685601b))
+- **processing:** update the denominator parameters ([733eb4d](https://github.com/coleta-florestal/Back-End/commit/733eb4dfa6f30331d8075de0ebe2eebac3e481d4))
+
+### Features
+
+- **processing:** add hypsometric service ([96e26b4](https://github.com/coleta-florestal/Back-End/commit/96e26b4cb2bbd9d1728951c19a1802c5e725055b))
+- **processing:** add hypsometric to pipeline ([dc36f7d](https://github.com/coleta-florestal/Back-End/commit/dc36f7da17aed94ee9933f911081e1b6b85d23af))
+- **processing:** expose height summary and hypsometric warnings in the result ([286df7e](https://github.com/coleta-florestal/Back-End/commit/286df7e636d82c4c9c412f3eb4f31ca0ef09e43b))
+
+# [1.1.0-rc.3](https://github.com/coleta-florestal/Back-End/compare/v1.1.0-rc.2...v1.1.0-rc.3) (2026-11-30)
+
+### Bug Fixes
+
+- **processing:** collect hypsometric fit failures and fall back to a global model ([a51c6c5](https://github.com/coleta-florestal/Back-End/commit/a51c6c51dd81c2a90b0879a6ebbbcbbac576ca72))
+- **processing:** report measured tree count in hypsometric fit error ([ed03e79](https://github.com/coleta-florestal/Back-End/commit/ed03e791dfec536c7475da361001ab2f6630cb74))
+
+### Features
+
+- **processing:** expose height summary and hypsometric warnings in the result ([286df7e](https://github.com/coleta-florestal/Back-End/commit/286df7e636d82c4c9c412f3eb4f31ca0ef09e43b))
+
+# [1.1.0-rc.2](https://github.com/coleta-florestal/Back-End/compare/v1.1.0-rc.1...v1.1.0-rc.2) (2026-11-25)
+
+### Bug Fixes
+
+- **processing:** update estimatedHeight and add upgrade ([8cc7a03](https://github.com/coleta-florestal/Back-End/commit/8cc7a03303eeb03ba7773fe26a770c76f685601b))
+- **processing:** update the denominator parameters ([733eb4d](https://github.com/coleta-florestal/Back-End/commit/733eb4dfa6f30331d8075de0ebe2eebac3e481d4))
+
+### Features
+
+- **processing:** add hypsometric service ([96e26b4](https://github.com/coleta-florestal/Back-End/commit/96e26b4cb2bbd9d1728951c19a1802c5e725055b))
+- **processing:** add hypsometric to pipeline ([dc36f7d](https://github.com/coleta-florestal/Back-End/commit/dc36f7da17aed94ee9933f911081e1b6b85d23af))
+
+# [1.1.0-rc.1](https://github.com/coleta-florestal/Back-End/compare/v1.0.0...v1.1.0-rc.1) (2026-11-25)
 
 ### Bug Fixes
 
@@ -88,7 +126,6 @@
 - **equations:** fix tree structure ([37e6d63](https://github.com/coleta-florestal/Back-End/commit/37e6d63e35b63e157decb0067dbbbe539022c0f8))
 - **farm:** add parse uuid pipe in id params ([88d9e3c](https://github.com/coleta-florestal/Back-End/commit/88d9e3c94843c593b335a1e8d3d62f633b6786ae))
 - **farm:** add user validation when creating farm ([3333720](https://github.com/coleta-florestal/Back-End/commit/33337207c5e19f5137f909bebdadc3c8b38f9437))
-- **farm:** create endpoint and method for find farms ([42787a5](https://github.com/coleta-florestal/Back-End/commit/42787a5f928d6d6156b1e694decf842bb85b9d48))
 - **farm:** create farm dto ([34e7de2](https://github.com/coleta-florestal/Back-End/commit/34e7de22a96fa89d3bc565991344679cc85089c8))
 - **farm:** create farm module ([62904e5](https://github.com/coleta-florestal/Back-End/commit/62904e5c7d498b8042125714879e21d6f5b22adc))
 - **farm:** create farms module ([874be54](https://github.com/coleta-florestal/Back-End/commit/874be54b97811317e49767c812c075066e5579bc))

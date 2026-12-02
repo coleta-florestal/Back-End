@@ -3,6 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { EquationsService } from 'src/admin/equations/equations.service';
 import { AuditService } from 'src/admin/audit/audit.service';
 import { StatisticsService } from './statistics.service';
+import { HypsometricService } from './hypsometric.service';
 import type { User } from 'src/generated/prisma/client';
 import {
   AuditAction,
@@ -43,6 +44,7 @@ interface PipelineSubPlotInput {
     name?: string;
     diameterDapCm: number;
     heightM?: number | null;
+    heightSource?: 'MEASURED' | 'ESTIMATED' | 'MISSING';
     quality?: TreeQuality;
     observations?: string;
   }>;
@@ -63,6 +65,7 @@ export class ProcessingService {
     private readonly equationsService: EquationsService,
     private readonly statisticsService: StatisticsService,
     private readonly auditService: AuditService,
+    private readonly hypsometricService: HypsometricService,
   ) {}
 
   /**
@@ -361,6 +364,104 @@ export class ProcessingService {
     const subPlotsResults: SubPlotProcessingResult[] = [];
     const allProcessedTrees: TreeProcessingResult[] = [];
     const plots: PlotProcessingResult[] = [];
+
+    // Identificação da origem das alturas
+    for (const subPlot of subPlotsInput) {
+      for (const tree of subPlot.trees) {
+        tree.heightSource = tree.heightM != null ? 'MEASURED' : 'MISSING';
+      }
+    }
+
+    // Ajuste hipsométrico por talhão (com modelo global da amostra como reserva)
+    const hypsometricWarnings: string[] = [];
+    const hypsometricModels = new Map<string, { a: number; b: number }>();
+    const plotLabels = new Map<string, string>();
+
+    const plotTreeGroups = new Map<
+      string,
+      Array<{ diameterDapCm: number; height: number | null }>
+    >();
+
+    for (const subPlot of subPlotsInput) {
+      const groupKey = subPlot.plotId ?? subPlot.plotName ?? contextInput.plotName;
+
+      const group = plotTreeGroups.get(groupKey) ?? [];
+
+      group.push(
+        ...subPlot.trees.map((tree) => ({
+          diameterDapCm: tree.diameterDapCm,
+          height: tree.heightM ?? null,
+        })),
+      );
+
+      plotTreeGroups.set(groupKey, group);
+      plotLabels.set(groupKey, subPlot.plotName ?? contextInput.plotName);
+    }
+
+    let globalModel: { a: number; b: number } | null = null;
+
+    if (equation.modelType !== EquationType.HUSCH) {
+      for (const [groupKey, trees] of plotTreeGroups) {
+        try {
+          hypsometricModels.set(groupKey, this.hypsometricService.fitNaslundModel(trees));
+        } catch (err: unknown) {
+          const reason = err instanceof Error ? err.message : 'erro desconhecido';
+          hypsometricWarnings.push(
+            `Talhão "${plotLabels.get(groupKey)}": modelo hipsométrico próprio não ajustado. ${reason}`,
+          );
+        }
+      }
+
+      // Reserva: talhões sem modelo próprio tentam um modelo com todas as árvores medidas da amostra
+      if (hypsometricModels.size < plotTreeGroups.size) {
+        try {
+          globalModel = this.hypsometricService.fitNaslundModel(
+            [...plotTreeGroups.values()].flat(),
+          );
+          hypsometricWarnings.push(
+            'Talhões sem modelo próprio usaram o modelo hipsométrico global da amostra.',
+          );
+        } catch {
+          // Sem observações suficientes nem no conjunto todo: segue sem estimar.
+        }
+      }
+    }
+
+    // Aplicação das alturas estimadas
+    for (const subPlot of subPlotsInput) {
+      const groupKey = subPlot.plotId ?? subPlot.plotName ?? contextInput.plotName;
+      const model = hypsometricModels.get(groupKey) ?? globalModel;
+
+      if (!model) {
+        continue;
+      }
+
+      for (const tree of subPlot.trees) {
+        if (tree.heightM != null) {
+          continue;
+        }
+
+        try {
+          tree.heightM = this.hypsometricService.estimateHeight(
+            tree.diameterDapCm,
+            model.a,
+            model.b,
+          );
+
+          tree.heightSource = 'ESTIMATED';
+
+          tree.observations = [
+            tree.observations,
+            'Altura estimada pelo modelo hipsométrico de Näslund.',
+          ]
+            .filter(Boolean)
+            .join(' ');
+        } catch {
+          // Mantém a árvore sem altura caso a estimativa não seja válida.
+        }
+      }
+    }
+
     // Etapas: Árvore -> Validação -> Volume -> Parcela
     for (const subPlot of subPlotsInput) {
       const areaM2 = subPlot.areaM2 || dto.defaultParcelaAreaM2;
@@ -457,6 +558,7 @@ export class ProcessingService {
           name: tree.name,
           diameterDapCm: tree.diameterDapCm,
           heightM: tree.heightM ?? null,
+          heightSource: tree.heightSource ?? 'MISSING',
           quality: tree.quality || TreeQuality.NORMAL,
           volumeM3,
           basalAreaM2,
@@ -656,6 +758,22 @@ export class ProcessingService {
       })),
     );
 
+    const heightSummary = {
+      measured: allProcessedTrees.filter((t) => t.heightSource === 'MEASURED').length,
+      estimated: allProcessedTrees.filter((t) => t.heightSource === 'ESTIMATED').length,
+      missing: allProcessedTrees.filter((t) => t.heightSource === 'MISSING').length,
+    };
+
+    const equationRequiresHeight =
+      equation.modelType === EquationType.SCHUMACHER_HALL ||
+      equation.modelType === EquationType.SPURR;
+
+    if (equationRequiresHeight && heightSummary.missing > 0) {
+      hypsometricWarnings.push(
+        `${heightSummary.missing} árvore(s) sem altura foram excluídas do cálculo: o modelo selecionado exige altura e não foi possível estimá-la.`,
+      );
+    }
+
     return {
       stage: 'COMPLETED',
       context: {
@@ -691,6 +809,8 @@ export class ProcessingService {
       diameterClasses,
       plots,
       subPlots: subPlotsResults,
+      heightSummary,
+      hypsometricWarnings,
     };
   }
 }
