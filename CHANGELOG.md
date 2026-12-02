@@ -1,3 +1,18 @@
+# [1.2.0](https://github.com/coleta-florestal/Back-End/compare/v1.1.0...v1.2.0) (2026-12-02)
+
+### Bug Fixes
+
+- **processing:** collect hypsometric fit failures and fall back to a global model ([a51c6c5](https://github.com/coleta-florestal/Back-End/commit/a51c6c51dd81c2a90b0879a6ebbbcbbac576ca72))
+- **processing:** report measured tree count in hypsometric fit error ([ed03e79](https://github.com/coleta-florestal/Back-End/commit/ed03e791dfec536c7475da361001ab2f6630cb74))
+- **processing:** update estimatedHeight and add upgrade ([8cc7a03](https://github.com/coleta-florestal/Back-End/commit/8cc7a03303eeb03ba7773fe26a770c76f685601b))
+- **processing:** update the denominator parameters ([733eb4d](https://github.com/coleta-florestal/Back-End/commit/733eb4dfa6f30331d8075de0ebe2eebac3e481d4))
+
+### Features
+
+- **processing:** add hypsometric service ([96e26b4](https://github.com/coleta-florestal/Back-End/commit/96e26b4cb2bbd9d1728951c19a1802c5e725055b))
+- **processing:** add hypsometric to pipeline ([dc36f7d](https://github.com/coleta-florestal/Back-End/commit/dc36f7da17aed94ee9933f911081e1b6b85d23af))
+- **processing:** expose height summary and hypsometric warnings in the result ([286df7e](https://github.com/coleta-florestal/Back-End/commit/286df7e636d82c4c9c412f3eb4f31ca0ef09e43b))
+
 # [1.2.0-rc.1](https://github.com/coleta-florestal/Back-End/compare/v1.1.0...v1.2.0-rc.1) (2026-12-02)
 
 ### Bug Fixes
