@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ProcessingService } from 'src/processing/processing.service';
+import { CarbonService } from 'src/carbon/carbon.service';
 
 import { PlotStatus, SubPlotStatus } from 'src/generated/prisma/enums';
 import { InventoryProcessingResult } from 'src/processing/types/processing.types';
@@ -25,6 +26,7 @@ export class DashboardService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly processingService: ProcessingService,
+    private readonly carbonService: CarbonService,
   ) {}
 
   async getFarmDashboard(farmId: string) {
@@ -105,6 +107,8 @@ export class DashboardService {
       0,
     );
 
+    const carbon = await this.carbonService.calculateFarmCarbonSummary(farmId);
+
     return {
       farm: {
         id: farm.id,
@@ -130,6 +134,8 @@ export class DashboardService {
         quality: item.quality,
         total: item._count._all,
       })),
+
+      carbon,
     };
   }
 
