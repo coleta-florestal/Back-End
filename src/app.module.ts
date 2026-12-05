@@ -9,6 +9,7 @@ import { ProcessingModule } from './processing/processing.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { HealthController } from './health.controller';
 import { EmailModule } from './email/email.module';
+import { CarbonModule } from './carbon/carbon.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { EmailModule } from './email/email.module';
     ProcessingModule,
     DashboardModule,
     EmailModule,
+    CarbonModule,
   ],
   controllers: [HealthController],
   providers: [],
