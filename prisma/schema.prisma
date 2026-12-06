@@ -49,6 +49,9 @@ enum AuditEntity {
   TREE
   EQUATION
   VALIDATION_SETTINGS
+  CARBON_EQUATION
+  CARBON_CONFIG
+  CARBON_SCENARIO
 }
 
 model PasswordResetToken {
@@ -76,6 +79,7 @@ model User {
   farms Farm[]
   auditLogs AuditLog[]
   farmAccesses UserFarm[] @relation("UserFarmAccess")
+  carbonScenarios CarbonScenario[]
 
   accountStatus AccountStatus @default(ACTIVE) @map("account_status")
   status UserStatus @default(PENDING)
@@ -98,6 +102,8 @@ model Farm {
   userAccesses UserFarm[] @relation("UserFarmAccess")
 
   plots Plot[]
+  carbonConfig CarbonConfig?
+  carbonScenarios CarbonScenario[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -123,6 +129,7 @@ model Plot {
   farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
 
   subPlots SubPlot[]
+  carbonScenarios CarbonScenario[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -251,4 +258,114 @@ model UserFarm {
   @@unique([userId, farmId])
   @@index([farmId])
   @@map("user_farms")
+}
+
+enum CarbonEquationModelType {
+  BIOMASS_SCHUMACHER_HALL
+  BIOMASS_SPURR
+  BIOMASS_CHAVE_2014
+}
+
+enum CarbonCalculationMethod {
+  VOLUME_IPCC
+  DIRECT_ALLOMETRIC
+}
+
+enum CarbonSpeciesPreset {
+  EUCALYPTUS_IPCC
+  EUCALYPTUS_GRANDIS
+  EUCALYPTUS_UROPHYLLA
+  CUSTOM
+}
+
+model CarbonEquation {
+  id        String                  @id @default(uuid())
+  name      String
+  modelType CarbonEquationModelType @map("model_type")
+
+  beta0 Float?
+  beta1 Float?
+  beta2 Float?
+
+  r2  Float?
+  syx Float?
+
+  isActive Boolean @default(true) @map("is_active")
+
+  carbonConfigs CarbonConfig[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("carbon_equations")
+}
+
+model CarbonConfig {
+  id                       String                  @id @default(uuid())
+  farmId                   String                  @unique @map("farm_id")
+  calculationMethod        CarbonCalculationMethod @default(VOLUME_IPCC) @map("calculation_method")
+  carbonEquationId         String?                 @map("carbon_equation_id")
+  speciesPreset            CarbonSpeciesPreset     @default(EUCALYPTUS_IPCC) @map("species_preset")
+  woodDensityTM3           Float                   @default(0.5) @map("wood_density_t_m3")
+  biomassExpansionFactor Float                   @default(1.2) @map("biomass_expansion_factor")
+  rootToShootRatio         Float                   @default(0.24) @map("root_to_shoot_ratio")
+  carbonFraction           Float                   @default(0.47) @map("carbon_fraction")
+  excludeDeadAndFailed     Boolean                 @default(true) @map("exclude_dead_and_failed")
+  bufferPercent            Float                   @default(20) @map("buffer_percent")
+  creditPriceBrl           Float                   @default(50) @map("credit_price_brl")
+
+  farm           Farm            @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  carbonEquation CarbonEquation? @relation(fields: [carbonEquationId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("carbon_configs")
+}
+
+model CarbonScenario {
+  id          String  @id @default(uuid())
+  name        String
+  notes       String?
+  farmId      String  @map("farm_id")
+  plotId      String  @map("plot_id")
+  createdById String? @map("created_by_id")
+
+  calculationMethod        CarbonCalculationMethod @map("calculation_method")
+  carbonEquationName       String?                 @map("carbon_equation_name")
+  volumetricEquationName   String?                 @map("volumetric_equation_name")
+  speciesPreset            CarbonSpeciesPreset     @map("species_preset")
+  woodDensityTM3           Float                   @map("wood_density_t_m3")
+  biomassExpansionFactor Float                   @map("biomass_expansion_factor")
+  rootToShootRatio         Float                   @map("root_to_shoot_ratio")
+  carbonFraction           Float                   @map("carbon_fraction")
+  excludeDeadAndFailed     Boolean                 @map("exclude_dead_and_failed")
+  bufferPercent            Float                   @map("buffer_percent")
+  creditPriceBrl           Float                   @map("credit_price_brl")
+
+  eligibleTrees       Int   @map("eligible_trees")
+  totalTrees          Int   @map("total_trees")
+  excludedTrees       Int   @map("excluded_trees")
+  measuredHeights     Int   @map("measured_heights")
+  estimatedHeights    Int   @map("estimated_heights")
+  missingHeights      Int   @map("missing_heights")
+  totalVolumeM3       Float @map("total_volume_m3")
+  abovegroundBiomassT Float @map("aboveground_biomass_t")
+  belowgroundBiomassT Float @map("belowground_biomass_t")
+  totalBiomassT       Float @map("total_biomass_t")
+  carbonStockTC       Float @map("carbon_stock_tc")
+  co2EquivalentT      Float @map("co2_equivalent_t")
+  co2EquivalentPerHa  Float @map("co2_equivalent_per_ha")
+  eligibleCreditsTco2e Float @map("eligible_credits_tco2e")
+  estimatedRevenueBrl Float @map("estimated_revenue_brl")
+
+  farm      Farm  @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  plot      Plot  @relation(fields: [plotId], references: [id], onDelete: Cascade)
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([plotId, name])
+  @@index([farmId, plotId])
+  @@map("carbon_scenarios")
 }

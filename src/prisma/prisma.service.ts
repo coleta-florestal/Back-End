@@ -8,6 +8,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   constructor(config: ConfigService) {
     const adapter = new PrismaPg({
       connectionString: config.get('DATABASE_URL'),
+      max: Number(config.get('PG_POOL_MAX') ?? 10),
     });
     super({ adapter: adapter });
   }
