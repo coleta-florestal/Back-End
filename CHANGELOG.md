@@ -1,3 +1,11 @@
+# [1.3.0-rc.1](https://github.com/coleta-florestal/Back-End/compare/v1.2.0...v1.3.0-rc.1) (2026-12-06)
+
+### Features
+
+- **carbon:** add biomass equations, calculation and scenarios module ([e631da2](https://github.com/coleta-florestal/Back-End/commit/e631da2f6859344bbda524100fa604f64d128e1e))
+- **dashboard:** integrate carbon stock and credits summary into dashboard ([ff346d5](https://github.com/coleta-florestal/Back-End/commit/ff346d5945517ed9d7202827e2e08e28444201bb))
+- **prisma:** add carbon equations, configs and scenarios migrations ([4ad800b](https://github.com/coleta-florestal/Back-End/commit/4ad800b821b1e06405a66bb481e33c1f6b6b92a7))
+
 # [1.2.0](https://github.com/coleta-florestal/Back-End/compare/v1.1.0...v1.2.0) (2026-12-02)
 
 ### Bug Fixes
